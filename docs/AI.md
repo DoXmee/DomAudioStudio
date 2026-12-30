@@ -1,0 +1,50 @@
+# Kết nối dịch vụ AI
+
+[Trang dự án](../README.md) · [Sử dụng](USAGE.md) · [Lỗi thường gặp](USAGE.md#7-xử-lý-sự-cố)
+
+## Cần đăng nhập ở đâu?
+
+| Tính năng | Tài khoản |
+| --- | --- |
+| Dựng từ audio, SRT và khung có sẵn, không lời dẫn mới | Không yêu cầu tài khoản AI |
+| Nhập văn bản và tạo giọng | Google có quyền truy cập ứng dụng voice trên AI Studio |
+| Viết truyện bằng Gemini và tạo giọng | Google dùng được cả Gemini và AI Studio |
+| Viết truyện bằng ChatGPT và tạo giọng | ChatGPT cho phần truyện, Google cho phần voice |
+| Tạo khung mới bằng AI | Google có quyền tạo ảnh trong Gemini |
+
+Ứng dụng dùng các tab của **cùng một hồ sơ Google Chrome riêng cho Đom Audio Studio**. Việc đã đăng nhập vào Chrome cá nhân không có nghĩa là bạn đã đăng nhập trong hồ sơ này. Không sao chép thư mục trình duyệt giữa các máy.
+
+1. Dùng nút đăng nhập Google trong app. Hoàn tất đăng nhập trong Chrome và làm theo thông báo kết nối lại.
+2. Khi Google AI Studio hiện **Welcome to AI Studio**, hãy đọc thông tin, chọn các tùy chọn bạn muốn và bấm **Continue** nếu đồng ý. Nếu có thông báo mở app được chia sẻ, hãy kiểm tra tên ứng dụng trước khi tiếp tục. Đợi bảng chọn giọng hiện ra. Nếu tác vụ đã hết thời gian chờ, thử lại sau khi hoàn tất bước này.
+3. Nếu dùng ChatGPT, đăng nhập thêm ChatGPT. Bạn tự xử lý bước xác thực tài khoản.
+4. Dùng **Mở Chrome chung · ChatGPT, Gemini, Voice** để kiểm tra lần lượt ba dịch vụ. Nếu chỉ dùng một phần, kiểm tra riêng phần đó.
+5. Chọn giọng và bấm **Nghe thử giọng** trước khi gửi truyện dài. Thao tác có thể sử dụng hạn mức dịch vụ.
+
+## Nguồn giọng đọc
+
+[Ứng dụng chuyển văn bản và SRT trên Google AI Studio](https://ai.studio/apps/9e04d90e-fcde-4d61-97d8-7bfa2a4f4726) đã được cấu hình trong [voice.mjs](../dom_audio_desktop/voice.mjs). Không cần nhập URL. Đây là liên kết đến ứng dụng trực tuyến do chủ dự án chia sẻ. Mã nguồn của dịch vụ đó không nằm trong repo.
+
+| Giọng | Giọng |
+| --- | --- |
+| Cô Gái Hoạt Ngôn | Nhỏ Ngọt Ngào |
+| Thi Sĩ Dịu Dàng | Giọng Nữ Phổ Thông |
+| Anh Dũng | Thanh Niên Tự Tin |
+| Cô Nàng Nũng Nịu | Google Nữ |
+
+Tool chọn giọng, đưa văn bản vào khung nhập, đối chiếu nội dung, chờ đồng hồ ước tính ổn định và nhận MP3 cùng SRT. Thời lượng cuối được đo lại từ âm thanh. Nếu Google yêu cầu cấp quyền, hết hạn mức hoặc tài khoản chưa được hỗ trợ, hãy đọc thông báo trong tab AI Studio trước khi thử lại. Đăng nhập ChatGPT không cấp quyền cho Google AI Studio.
+
+## Khi nào nên tạm dừng?
+
+- **Trang xác minh lặp** — không bấm gửi nhiều lần. Kiểm tra đúng hồ sơ Chrome, xác minh thủ công nếu được yêu cầu và dùng nút kiểm tra lại. Có thể dán phản hồi vào tác vụ đã dừng.
+- **Không rõ lần gửi trước có thành công** — kiểm tra cuộc trò chuyện trước khi gửi lại. Với câu lệnh viết tiếp, chỉ dán nội dung mới.
+- **Giọng đọc chưa sẵn sàng** — mở liên kết ở trên bằng đúng tài khoản. Kiểm tra quyền dùng app và xem các nút tạo giọng, tải MP3 và tải SRT có hiển thị không.
+- **Lỗi sau khi đã có voice** — giữ nguyên thư mục tác vụ. Kiểm tra nguồn hình, ổ đĩa và thời lượng trước khi bấm tiếp tục.
+
+## Quyền riêng tư
+
+Dùng AI trực tuyến đồng nghĩa với gửi nội dung liên quan đến nhà cung cấp được chọn. Không gửi bản thảo nhạy cảm nếu bạn chưa có quyền làm việc đó. Các tệp dự án, bản thu và hồ sơ đăng nhập được lưu trên máy. Không gửi chúng kèm báo lỗi. Không chia sẻ mật khẩu, cookie, khóa API hoặc mã xác minh cho người hỗ trợ.
+
+
+### Nếu Google hỏi lại khi mở bảng giọng
+
+Google có thể hiện **Welcome to AI Studio**, sau đó hiện **This app is from another developer**. Đọc điều khoản, chỉ tích các ô bắt buộc nếu bạn đồng ý và chỉ bấm **Continue / Tiếp tục** nếu tin tưởng ứng dụng. Đom Audio Studio hiện lời nhắc và chờ tối đa 10 phút. Giữ tab mở để ứng dụng nhận bảng giọng và tự tiếp tục. Nếu đóng tab hoặc hết thời gian, mở lại Chrome chung rồi thử lại. Không cung cấp mật khẩu hay thông tin thanh toán cho ứng dụng voice.

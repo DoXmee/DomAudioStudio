@@ -1,0 +1,8 @@
+Calibrated watermark masks bg_48.png, bg_96.png and bg_96_20260520.png.
+Source: https://github.com/GargantuaX/gemini-watermark-remover
+Pinned commit: c596ae7b03d63a32eb952bca81a18c8111e88e89
+Source paths: src/assets/*.png; algorithm reference src/core/blendModes.js and alphaMap.js.
+Original reverse-alpha blending work and masks: AllenK (Kwyshell).
+License: MIT, see full LICENSE in this directory. Included with all distributions.
+Local Python implementation restricts changes to a detected visible corner sparkle;
+does not implement metadata stripping, invisible watermark removal or general logo removal.

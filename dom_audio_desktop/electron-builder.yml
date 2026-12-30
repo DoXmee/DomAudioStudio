@@ -1,0 +1,38 @@
+appId: local.domaudio.studio
+productName: Dom Audio Studio
+copyright: Copyright © 2026
+electronVersion: 43.3.0
+electronDist: node_modules/electron/dist
+directories:
+  output: release
+files:
+  - main.cjs
+  - preload.cjs
+  - service.mjs
+  - voice.mjs
+  - domain.mjs
+  - index.html
+  - renderer.js
+  - style.css
+  - lib/**/*
+  - package.json
+extraResources:
+  - from: runtime/assets
+    to: assets
+  - from: runtime/bin
+    to: bin
+  - from: runtime/renderer
+    to: renderer
+  - from: runtime/iphone-files
+    to: iphone-files
+  - from: runtime/iphone-mirror
+    to: iphone-mirror
+  - from: runtime/third-party-sources
+    to: third-party-sources
+asarUnpack:
+  - node_modules/playwright-core/**/*
+win:
+  executableName: DomAudioStudio
+  signAndEditExecutable: false
+  target:
+    - dir

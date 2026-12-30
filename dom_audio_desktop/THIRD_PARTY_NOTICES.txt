@@ -1,0 +1,19 @@
+Đom Audio Studio uses the following components. User login cookies and account profiles are not distributed with this app.
+
+iPhone USB capture: unmodified iPhoneMirror v1.8.5-pre7 portable release by RayrenSX, GPL-3.0, https://github.com/RayrenSX/iPhoneMirror/tree/v1.8.5-pre7 . The separate DomRenderer process loads iPhoneMirror.Core.dll C ABI 18. Original LICENSE and THIRD_PARTY_NOTICES are retained in resources/iphone-mirror. Corresponding upstream source archive is supplied in resources/third-party-sources; our bridge source is dom_audio_lab/iphone_capture.py in the delivered Studio source. Official release ZIP SHA256 dbb86a210309fd81d584efc2fa5207876dc3b281d55de387e0eb9e19fea0360d. Apple installers are acquired by its Driver Manager from Apple's official channels, are not included in our bundle, and require the user's Windows confirmation. This integration does not use remote control, Developer Mode, wireless casting, or on-device recording.
+MediaDevices 1.10.0 by Ralf Beckers, MIT, https://www.nuget.org/packages/MediaDevices/1.10.0 ; original DLL and license in resources/iphone-files. The WPD reader IPhoneFiles.cs never modifies or deletes phone files. Requires Windows .NET Framework 4.8 (present on this tested PC).
+
+Electron / Chromium: see LICENSE.electron.txt and LICENSES.chromium.html distributed beside the application. Electron: https://www.electronjs.org/ .
+Playwright Core: Apache-2.0, see its LICENSE inside the bundled package. https://github.com/microsoft/playwright
+Python: Python Software Foundation license. https://www.python.org/psf/license/
+PyInstaller: GPL with the bootloader exception permitting distribution of bundled applications. https://pyinstaller.org/ .
+Pillow: HPND and related component licenses. https://python-pillow.org/
+NumPy: BSD-3-Clause. https://numpy.org/
+SoundFile/libsndfile: BSD / LGPL; see bundled library notices. https://github.com/bastibe/python-soundfile
+FFmpeg / FFprobe / FFplay Windows build (release binary version recorded in FFmpeg-BUILD.txt): GPLv3-or-later; see resources/bin/LICENSE-FFmpeg.txt and FFmpeg-BUILD.txt. Original binaries and corresponding upstream/build information: https://www.gyan.dev/ffmpeg/builds/ ; https://ffmpeg.org/download.html ; source tag https://github.com/FFmpeg/FFmpeg/tree/28c10b376f . FFmpeg binaries are unmodified. Configuration includes GPL components including libx264. Redistribution must retain applicable notices and satisfy source-code obligations.
+Gemini visible-corner watermark masks/algorithm: MIT, pinned commit c596ae7b03d63a32eb952bca81a18c8111e88e89 from GargantuaX/gemini-watermark-remover. Full license and attribution are included in resources/assets/vendor/gemini-watermark. No attempt to remove SynthID.
+Segoe UI, Arial, Tahoma, Georgia and Times New Roman fonts are loaded from the Windows installation; no Microsoft font binaries are redistributed.
+
+Implementation reference documentation:
+https://www.electronjs.org/docs/latest/tutorial/security/
+https://pyinstaller.org/en/stable/runtime-information.html

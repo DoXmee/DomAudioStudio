@@ -1,0 +1,20 @@
+extends: electron-builder.yml
+directories:
+  output: distribution
+compression: normal
+win:
+  target:
+    - nsis
+nsis:
+  artifactName: DomAudioStudio-Setup-${version}.${ext}
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  deleteAppDataOnUninstall: false
+  include: installer-preserve-data.nsh
+  runAfterFinish: false
+  differentialPackage: false
+  useZip: true

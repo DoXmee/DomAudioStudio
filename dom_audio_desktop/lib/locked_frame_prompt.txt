@@ -1,0 +1,57 @@
+PROMPT CHUẨN — ĐOM AUDIO — BỐ CỤC LIỀN KHỐI V2 (BẢN ĐÁNH GIÁ)
+Mục đích: tạo MỘT PNG khung overlay 2D hoàn chỉnh; không tạo poster, không tạo ảnh nền rồi cắt lấy góc. Khung tổng, bệ tên, bệ phụ đề và ba nút phải đã có sẵn trong cùng tác phẩm AI. Tool không dựng lại các bệ hoặc thay hoa văn. Ảnh mẫu chỉ tham chiếu quan hệ liền khối; sơ đồ layout là chuẩn tọa độ cao hơn mọi quyết định thẩm mỹ.
+
+1. CANVAS VÀ HỆ TỌA ĐỘ
+1920×1080, ngang 16:9, nhìn chính diện, không phối cảnh. Gốc (0,0) trên trái; x sang phải, y xuống dưới; hộp ghi (x0,y0,x1,y1), rộng=x1−x0, cao=y1−y0. Không crop, không letterbox, không đổi tỉ lệ. Nếu hệ thống chỉ hỗ trợ kích thước khác, giữ nguyên toàn bộ tọa độ theo tỉ lệ đồng nhất 16:9; không co giãn từng thành phần. Không hiển thị tọa độ, lưới, nhãn kỹ thuật hoặc đường hướng dẫn trên ảnh cuối.
+PNG RGBA, alpha thật ngoài khung và trong cửa sổ gameplay; các bệ chữ phải đặc, không tạo lỗ trong bệ chữ. Không vẽ caro giả. Không chữ, số, tên kênh, tagline hoặc phụ đề trong ảnh; tool tự ghép chữ sau.
+
+2. CẤU TRÚC BẮT BUỘC — MỘT KHỐI LIÊN TỤC
+Một dải viền ngoài nối không đứt với cụm linh vật–bệ tên ở trên trái, ba nhánh nút dọc bên phải và bệ phụ đề lớn sát chân. Tất cả cùng nét viền, bảng màu, chất liệu 2D, ngôn ngữ hoa văn. Không đặt thẻ riêng nổi cách viền. Có cầu nối thật rộng tối thiểu 12px giữa mọi bệ và viền, không dùng sợi chỉ mảnh giả liên kết. Toàn bộ minh họa phải hoàn thiện ngay trên khung, không dựa vào tool tự thêm khung.
+
+3. VIỀN VÀ VÙNG SÁNG TẠO
+Bao ngoài tuyệt đối (18,6,1902,1062). Không vẽ ra ngoài canvas. Hành lang viền trên sau bệ tên: (900,30,1896,108); bên trái: (18,288,84,840); bên phải: (1836,108,1902,840); chân khung nằm trong bệ sub bên dưới.
+Được biến đổi đường cong/đầu dải/hoa văn trong hành lang này, nhưng không đổi mép trong cửa sổ gameplay và không kéo hoa văn vào các vùng chữ. Giữ dải chính rộng 18–36px; nét trang trí phụ 2–5px. Trang trí đủ lớn để nhận ra khi thu nhỏ, tránh chỉ rải hạt. Không thêm khung thứ hai, thanh tiêu đề khác hoặc hộp lạ.
+Biến thể được đổi loài linh vật, chủ đề, hoa văn, màu, cách đan dải và dáng cong trong hành lang; không được di chuyển, phóng to, thu nhỏ, xoay hoặc cắt mất các thành phần bắt buộc.
+
+4. CỤM LINH VẬT + BỆ TÊN KÊNH — GẮN LIỀN VIỀN TRÊN TRÁI
+Linh vật chiếm vùng (24,6,360,306), rộng336 cao300; thân chính phải đọc rõ trong vùng (48,24,300,258). Chủ thể lớn, không thu bé trong huy hiệu nhiều lớp. Đuôi/cánh/lá có thể uốn nối viền nhưng phải nằm ngoài cửa sổ gameplay quy định ở mục7. Không có logo phụ ở vị trí khác. Không bắt buộc huy hiệu tròn; silhouette là minh họa 2D chủ đề.
+Bệ tên nằm chính xác trong bao (300,18,960,162), rộng660 cao144, chồng nối vùng linh vật tại x300..360; nối dải trên ở x900..960. Không được cắt đứt bệ với cả hai đầu nối.
+Ô chữ tên bất biến (380,42,870,126), rộng490 cao84. Cả hình chữ nhật này phải nằm hoàn toàn trong bệ đặc, nền tương phản thấp, không hoa văn, không icon, không gân sáng hoặc đường viền đi xuyên. Không vẽ chữ. Tool đặt tên kênh ở đây; tối đa một dòng, tự fit font trong khoảng48–64px.
+Trong bao bệ, được thay hình cong/đầu dải và trang trí ở phần ngoài ô chữ. Khoảng thở tối thiểu12px quanh ô chữ; không thắt cổ chai, móp hoặc ăn bớt diện tích ô chữ để tạo dáng.
+
+5. BỆ SUB — PHẦN CHÂN CỦA KHUNG CHÍNH, KHÔNG LÀ THẺ RỜI
+Bao bệ cố định (24,840,1896,1056), rộng1872 cao216. Nối cả viền trái và phải bằng chính đường bao bệ; cạnh trên là mép dưới cửa sổ gameplay. Điểm bắt đầu/kết thúc bệ không được nâng lên hoặc hạ xuống tùy chủ đề.
+Ô phụ đề bất biến (240,888,1680,1014), rộng1440 cao126, đủ hai dòng. Toàn bộ ô phải được đỡ bằng một mặt bệ đặc liên tục, tối, tương phản thấp, không trang trí. Tool ghép sub tối đa2 dòng, cỡ46–54px, căn giữa, khoảng dòng phù hợp. Không vẽ chữ vào ảnh.
+Hoa văn được sáng tạo ở hai cánh (24,852,228,1044) và (1692,852,1896,1044), dải trên y840..876 và dải dưới y1026..1056. Không lấn qua ô chữ hoặc khoảng thở12px. Được uốn dải/biến đổi motif trong các vùng này; không thay chiều cao bệ, không thu hẹp ô chữ, không thêm đáy giả. Dải sub phải có họa tiết/đường nối cùng bộ với bệ tên, không chỉ là hình chữ nhật tô một màu.
+
+6. BA NÚT DỌC — GIỮ NGUYÊN CẢ VỊ TRÍ VÀ DIỆN TÍCH CHỮ
+Ba bao nút rộng318 cao108:
+A Thích: (1578,306,1896,414).
+B Chia sẻ: (1578,426,1896,534).
+C Theo dõi: (1578,546,1896,654).
+Khoảng cách giữa các bao12px. Mỗi nút phải nối trực tiếp viền phải ở x1836..1896, cầu nối rộng tối thiểu12px; không là ba viên thuốc rời. Không đổi thứ tự, không thêm/bớt nút.
+Ô icon54×54: A(1602,333,1656,387), B(1602,453,1656,507), C(1602,573,1656,627). Chỉ vẽ icon phẳng rõ nghĩa: tim/thích, mũi tên chia sẻ, chuông/theo dõi, cùng một phong cách.
+Ô nhãn180×60: A(1680,330,1860,390), B(1680,450,1860,510), C(1680,570,1860,630). Để trống toàn bộ; nền đặc cùng bệ, tương phản thấp. Tool đặt THÍCH / CHIA SẺ / THEO DÕI sau, cỡ28–32px, căn giữa từng ô. Icon không được lấn nhãn.
+Được sáng tạo đầu dải, mép cong, gân, hoa văn ở ngoài ô icon/nhãn nhưng nằm trong bao318×108; không thay hình học ô chữ. Chừa tối thiểu8px không trang trí quanh nhãn.
+
+7. CỬA SỔ GAMEPLAY — VÙNG DUY NHẤT TOOL ĐƯỢC KHOÉT LỚN
+Đa giác cố định, theo thứ tự:
+(360,174),(900,174),(972,120),(1836,120),(1836,294),(1566,294),(1566,666),(1836,666),(1836,828),(84,828),(84,312).
+Phía trong đa giác phải alpha=0, không minh họa, logo, họa tiết, chữ, nền ảnh hoặc giao diện game. Tool đặt gameplay bên dưới. Không cần giả lập screenshot game.
+Không đặt thành phần bắt buộc hoặc hoa văn cần giữ vào đa giác: mọi thứ ở đó sẽ bị cắt bỏ. Các bệ tên/sub/nút phải nằm NGOÀI vùng khoét và được tạo đầy đủ ngay trên ảnh gốc.
+Bản xuất có thể dùng nền kỹ thuật phẳng #FF00FF CHỈ TRONG đa giác khi không xuất alpha được; tuyệt đối không dùng màu đó trong phần nghệ thuật. Đây là phương án xuất lại, không đồng thời vẽ checkerboard. Với công cụ hỗ trợ RGBA hãy ưu tiên alpha thật.
+
+8. NGÔN NGỮ TẠO HÌNH
+Minh họa 2D phẳng tinh tế, có đường cong mềm và hoa văn nhận diện, tối đa vài lớp màu rõ. Dùng mẫu tham chiếu để giữ cảm giác dải viền liền khối; chuyển chất liệu nổi của mẫu sang đồ họa 2D. Không khối3D, không bevel dày, không giả kim loại bóng, không lens flare. Không hiểu “2D” là bỏ hết minh họa thành đường kẻ và ô màu trơn.
+Nền các ô chữ phải đủ tối hoặc đủ sáng đồng nhất để tool đặt chữ tương phản tối thiểu4.5:1. Ảnh này không chứa nhạc, motion hay chữ; các thành phần đó ghép sau và không thay cấu trúc khung.
+
+9. TỰ RÀ TRƯỚC KHI XUẤT
+Đủ1linh vật +1bệ tên +1viền chính +1bệ sub +3nhánh nút. Tất cả liền khối. Ô tên490×84, ô sub1440×126, ba ô nhãn180×60 không bị lấn, luôn giữ đủ diện tích. Không chữ baked; không gameplay baked; không họa tiết trong vùng khoét. Không đổi bố cục vì chủ đề mới.
+Chỉ xuất MỘT ảnh khung; không bảng so sánh, không mockup phối cảnh, không bản thuyết minh trên ảnh. Khi không tuân thủ được, không tự lược bỏ bệ hoặc dựng bố cục khác.
+
+CHỦ ĐỀ ĐƯỢC THAY — CÁC MỤC1–9 GIỮ NGUYÊN:
+{{CHU_DE}}
+
+LƯU Ý CHO TOOL (KHÔNG VẼ LÊN ẢNH):
+Mọi đơn vị tọa độ trên là hợp đồng bố cục; ảnh AI vẫn phải được đo/kiểm định thật. Không tự tuyên bố AI bảo đảm100%. Sai bao bệ, thiếu kết nối, chữ baked hoặc họa tiết bị đặt vào vùng khoét thì từ chối/tạo lại, không cắt cứu rồi dựng khung thô thay thế.
+

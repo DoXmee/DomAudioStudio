@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "name": "Đom Audio · Đom đóm trăng vàng",
+  "palette": {
+    "background": "#1C1737",
+    "accent": "#D8BD7B",
+    "text": "#FFF0CD"
+  },
+  "effects": [
+    {
+      "type": "particles",
+      "intensity": 0,
+      "period_sec": 6
+    }
+  ],
+  "intro": {
+    "duration_sec": 4,
+    "transition": "fade"
+  },
+  "outro": {
+    "duration_sec": 4,
+    "transition": "fade"
+  }
+}

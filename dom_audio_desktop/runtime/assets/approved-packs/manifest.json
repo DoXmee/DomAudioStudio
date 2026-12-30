@@ -1,0 +1,17 @@
+{
+  "defaultPackId": "approved-dom",
+  "packs": [
+    {
+      "id": "approved-dom",
+      "name": "Đom Audio · Đom đóm trăng vàng"
+    },
+    {
+      "id": "approved-hac",
+      "name": "Hạc Trúc · Dải lụa xanh ngọc"
+    },
+    {
+      "id": "approved-tho",
+      "name": "Nguyệt Thỏ · Hoa đào tím"
+    }
+  ]
+}
