@@ -12,11 +12,11 @@
 | Viết truyện bằng ChatGPT và tạo giọng | ChatGPT cho phần truyện, Google cho phần voice |
 | Tạo khung mới bằng AI | Google có quyền tạo ảnh trong Gemini |
 
-Ứng dụng dùng các tab của **cùng một hồ sơ Google Chrome riêng cho Đom Audio Studio**. Việc đã đăng nhập vào Chrome cá nhân không có nghĩa là bạn đã đăng nhập trong hồ sơ này. Không sao chép thư mục trình duyệt giữa các máy.
+Gemini và Voice dùng chung một hồ sơ Chrome của Đom Audio Studio. ChatGPT có hồ sơ riêng để bạn đăng nhập thủ công trước khi app điều khiển trình duyệt. Việc đã đăng nhập vào Chrome cá nhân không có nghĩa là bạn đã đăng nhập trong hồ sơ này. Không sao chép thư mục trình duyệt giữa các máy.
 
 1. Dùng nút đăng nhập Google trong app. Hoàn tất đăng nhập trong Chrome và làm theo thông báo kết nối lại.
 2. Khi Google AI Studio hiện **Welcome to AI Studio**, hãy đọc thông tin, chọn các tùy chọn bạn muốn và bấm **Continue** nếu đồng ý. Nếu có thông báo mở app được chia sẻ, hãy kiểm tra tên ứng dụng trước khi tiếp tục. Đợi bảng chọn giọng hiện ra. Nếu tác vụ đã hết thời gian chờ, thử lại sau khi hoàn tất bước này.
-3. Nếu dùng ChatGPT, đăng nhập thêm ChatGPT. Bạn tự xử lý bước xác thực tài khoản.
+3. Nếu dùng ChatGPT, bấm đăng nhập ChatGPT. Trong cửa sổ Chrome thường vừa mở, kiểm tra đúng tài khoản và hoàn tất xác minh nếu được hỏi. Khi thấy ô nhập, đóng riêng cửa sổ đó rồi bấm **Kiểm tra kết nối**. Nếu tác vụ đã tạm dừng, chọn **Xác minh và tiếp tục** ở đúng tác vụ. App kiểm tra lại hồ sơ trước khi gửi. Nếu vẫn thấy màn hình xác minh sau khoảng 24 giây, app dừng để tránh gửi trùng. Kiểm tra lịch sử trước khi thử lại hoặc dán phản hồi vào tác vụ.
 4. Dùng **Mở Chrome chung · ChatGPT, Gemini, Voice** để kiểm tra lần lượt ba dịch vụ. Nếu chỉ dùng một phần, kiểm tra riêng phần đó.
 5. Chọn giọng và bấm **Nghe thử giọng** trước khi gửi truyện dài. Thao tác có thể sử dụng hạn mức dịch vụ.
 

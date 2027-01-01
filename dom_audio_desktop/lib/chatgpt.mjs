@@ -6,6 +6,41 @@ export function isNewReply(count,before,answer,previousAnswer){return !!answer&&
 
 export class ChatGptProbe{
  constructor(root,shared){this.root=root;this.shared=shared;this.profile=path.join(root,shared?'private-profile':'chatgpt-chrome-profile');}
+ async useSeparateSession(){
+  if(!this.shared)return;
+  if(this.opening)await this.opening.catch(()=>{});
+  await this.close();
+  this.shared=null;
+  this.profile=path.join(this.root,'chatgpt-chrome-profile');
+ }
+ async enableManualFirst(){
+  await this.useSeparateSession();
+  this.sessionFile=path.join(this.profile,'dom-audio-session.json');
+  const saved=await fs.readFile(this.sessionFile,'utf8').then(JSON.parse).catch(()=>null);
+  this.phase=saved?.phase==='ready'?'ready':saved?.phase==='waiting'?'waiting':'login';
+ }
+ async setPhase(phase){
+  if(!this.sessionFile||this.phase===phase)return;
+  this.phase=phase;
+  await fs.mkdir(this.profile,{recursive:true});
+  await fs.writeFile(this.sessionFile,JSON.stringify({phase}),'utf8');
+ }
+ async checkSession(){
+  if(!this.sessionFile){await this.open();return this.inspect();}
+  if(this.loginBrowser?.exitCode===null)return {state:'manual_login',message:'Hãy hoàn tất đăng nhập rồi đóng riêng cửa sổ Chrome ChatGPT trước khi kiểm tra.'};
+  if(this.phase==='login')return this.login();
+  if(this.phase==='ready'){await this.open();const s=await this.inspect();if(s.state==='login_required'){await this.setPhase('login');await this.close();}return s;}
+  // Only a deliberate check after a normal Chrome login may begin validation.
+  await new Promise(r=>setTimeout(r,750));
+  this.validating=true;
+  try{
+   await this.open();
+   const result=await this.inspect();
+   if(result.state==='ready')await this.setPhase('ready');
+   else {await this.close();await this.setPhase('login');}
+   return result;
+  }finally{this.validating=false;}
+ }
  async browser(){
   const candidates=[process.env.PROGRAMFILES&&path.join(process.env.PROGRAMFILES,'Google/Chrome/Application/chrome.exe'),process.env['PROGRAMFILES(X86)']&&path.join(process.env['PROGRAMFILES(X86)'],'Google/Chrome/Application/chrome.exe')].filter(Boolean);
   for(const file of candidates)if(await fs.stat(file).catch(()=>null))return file;
@@ -31,24 +66,33 @@ export class ChatGptProbe{
    }
    return {state:'manual_login',message:'Đăng nhập ChatGPT trong Chrome của tool, đóng cửa sổ đăng nhập rồi bấm Kiểm tra kết nối.'};
   }
-  if(this.ctx){await this.ctx.close();this.ctx=null;}
+  if(this.ctx)await this.close();
   if(this.loginBrowser?.exitCode===null)return {state:'manual_login',message:'Cửa sổ đăng nhập ChatGPT đã mở. Đăng nhập rồi đóng cửa sổ để kết nối.'};
   const file=await this.browser();await fs.mkdir(this.profile,{recursive:true});
   this.loginBrowser=spawn(file,[`--user-data-dir=${this.profile}`,'--new-window','https://chatgpt.com/'],{windowsHide:false,stdio:'ignore'});
   await new Promise((resolve,reject)=>{this.loginBrowser.once('spawn',resolve);this.loginBrowser.once('error',reject);});
-  this.loginBrowser.on('exit',()=>{this.loginBrowser=null;});
+  await this.setPhase('waiting');
+  const child=this.loginBrowser;child.once('exit',()=>{if(this.loginBrowser===child)this.loginBrowser=null;});
   return {state:'manual_login',message:'Đăng nhập ChatGPT trong Chrome vừa mở, đóng cửa sổ đó, rồi bấm Kiểm tra kết nối.'};
  }
  async open(){
+  if(!this.opening)this.opening=this.openOnce().finally(()=>{this.opening=null;});
+  return this.opening;
+ }
+ async openOnce(){
+  if(this.sessionFile&&this.phase!=='ready'&&!this.validating){
+   const result=this.phase==='login'?await this.login():{message:'Đóng cửa sổ đăng nhập ChatGPT sau khi xác minh rồi bấm Kiểm tra kết nối hoặc Xác minh và tiếp tục.'};
+   throw Object.assign(Error(result.message),{chatState:'manual_login'});
+  }
   if(this.shared){
    if(this.shared.loginBrowser?.exitCode===null)throw Object.assign(Error('Đóng cửa sổ đăng nhập Chrome của tool rồi kiểm tra lại.'),{chatState:'manual_login'});
    const ctx=await this.shared.context();
    if(this.ctx===ctx&&this.page&&!this.page.isClosed())return this.page;
-   this.ctx=ctx;this.page=await ctx.newPage();
+   this.ctx=ctx;this.page=await ctx.newPage();this.ownedPage=this.page;
    try{await this.page.goto('https://chatgpt.com/',{waitUntil:'domcontentloaded',timeout:60000});return this.page;}
    catch(e){await this.close();throw e;}
   }
-  if(this.loginBrowser?.exitCode===null)throw Error('Đóng cửa sổ đăng nhập ChatGPT trước khi kết nối');
+  if(this.loginBrowser?.exitCode===null)throw Object.assign(Error('Đóng cửa sổ đăng nhập ChatGPT trước khi kết nối'),{chatState:'manual_login'});
   if(this.ctx){
    if(this.page&&!this.page.isClosed())return this.page;
    await this.close();
@@ -58,7 +102,7 @@ export class ChatGptProbe{
    if(/ProcessSingleton|profile.*in use|SingletonLock|Opening in existing browser session/i.test(e.message))throw Object.assign(Error('Hồ sơ Chrome của app đang mở. Đóng riêng cửa sổ đó rồi bấm Xác minh và tiếp tục.'),{chatState:'manual_login'});
    throw e;
   }
-  this.page=await this.ctx.newPage();try{await this.page.goto('https://chatgpt.com/',{waitUntil:'domcontentloaded',timeout:60000});}catch(e){await this.close();throw e;}
+  this.page=await this.ctx.newPage();this.ownedPage=this.page;try{await this.page.goto('https://chatgpt.com/',{waitUntil:'domcontentloaded',timeout:60000});}catch(e){await this.close();throw e;}
   const ctx=this.ctx;ctx.on('close',()=>{if(this.ctx===ctx){this.ctx=null;this.page=null;}});return this.page;
  }
  async state(){
@@ -70,7 +114,7 @@ export class ChatGptProbe{
    const visible=q=>p.locator(q).first().isVisible().catch(()=>false);
    if(!url.startsWith('https://chatgpt.com/'))return {state:'login_required',message:'Hãy kiểm tra đăng nhập ChatGPT trong Chrome.'};
    const composer=await visible('#prompt-textarea:visible, #pending-home-input:visible, [data-testid="composer-input"]:visible, form [contenteditable="true"][role="textbox"]:visible');
-   if(/chờ một chút|just a moment|attention required|verify you are human|xác minh bạn là người/i.test(title)||await visible('#challenge-running:visible, #challenge-stage:visible, iframe[src*="challenges.cloudflare.com"]:visible')||(!composer&&/verify you are human|xác minh bạn là người|checking your browser/i.test(await p.locator('body').innerText({timeout:1200}).catch(()=>''))))
+   if(/bị kẹt trong vòng lặp|stuck in a loop|chờ một chút|just a moment|attention required|verify you are human|xác minh bạn là người/i.test(title)||await visible('#challenge-running:visible, #challenge-stage:visible, iframe[src*="challenges.cloudflare.com"]:visible')||(!composer&&/verify you are human|xác minh bạn là người|checking your browser|bị kẹt trong vòng lặp|stuck in a loop/i.test(await p.locator('body').innerText({timeout:1200}).catch(()=>''))))
     return {state:'verification_required',message:'Chrome đang yêu cầu xác minh. App đã dừng gửi. Kiểm tra cửa sổ ChatGPT, sau đó bấm Xác minh và tiếp tục trong hàng chờ. Nếu vẫn lặp, dùng mục Dán phản hồi bên dưới tác vụ.'};
    if(await visible('[role="alert"]:visible')&&/usage limit|đạt giới hạn|too many requests/i.test(await p.locator('[role="alert"]:visible').allInnerTexts().then(v=>v.join(' '))))return {state:'limited',message:'ChatGPT báo giới hạn sử dụng. Hãy chờ hạn mức được khôi phục.'};
    if(composer&&await visible('[data-testid="accounts-profile-button"]:visible,button[aria-label*="profile menu" i]:visible,button[aria-label*="menu hồ sơ" i]:visible,button[data-testid="profile-button"]:visible'))return {state:'ready',url};
@@ -79,15 +123,38 @@ export class ChatGptProbe{
    return {state:'unavailable',message:'Chưa xác nhận được ô nhập hoặc tài khoản ChatGPT. Chưa gửi yêu cầu.'};
   }catch{return {state:'unavailable',message:'Trang ChatGPT chưa sẵn sàng.'};}
  }
- async inspect(){
-  let s=await this.state();
-  for(let i=0;i<15&&s.state==='unavailable';i++){await this.page.waitForTimeout(700);s=await this.state();}
-  if(s.state==='verification_required')await this.page.bringToFront().catch(()=>{});
-  return s;
+ async inspect(initial){
+  const page=this.page;
+  let s=initial||await this.state(),challenge=null;
+  // Observe the same tab. No reload, form interaction or automatic confirmation.
+  const limit=this.ownedPage===page&&page?30:0;
+  const deadline=Date.now()+24000;
+  for(let i=0;;i++){
+   if(s.state==='verification_required'){
+    if(!challenge)await page?.bringToFront().catch(()=>{});
+    challenge=s;
+   }else if(s.state!=='unavailable'){if(s.state==='ready')this.verificationPending=false;return s;}
+   if(i>=(challenge?limit:15)||Date.now()>=deadline)break;
+   if(!page||page.isClosed()||this.page!==page)break;
+   await page.waitForTimeout(800).catch(()=>{});
+   if(this.page!==page)break;
+   s=await this.state();
+  }
+  if(!challenge)return s;
+  this.verificationPending=true;
+  if(this.ownedPage===page&&page&&page===this.page&&!page.isClosed()){
+   const final=await this.state();
+   if(final.state==='ready'){this.verificationPending=false;return final;}
+   if(final.state==='verification_required'||final.state==='unavailable')await this.close();
+  }
+  await this.setPhase('login');
+  return {...challenge,message:'Xác minh ChatGPT chưa hoàn tất. Đã dừng tự động. Mở đăng nhập ChatGPT để dùng hồ sơ riêng, đọc yêu cầu xác minh rồi đóng cửa sổ và kiểm tra kết nối. Nếu vẫn bị chặn, dùng Dán phản hồi trong tác vụ.'};
  }
  async guard(ready=false){
-  const s=ready?await this.inspect():await this.state();
+  let s=ready?await this.inspect():await this.state();
+  if(!ready&&s.state==='verification_required')s=await this.inspect(s);
   if(s.state==='ready'||(!ready&&s.state==='unavailable'))return;
+  if(s.state==='login_required'&&this.sessionFile){await this.setPhase('login');await this.close();}
   throw Object.assign(Error('ChatGPT '+s.state+' · '+s.message),{chatState:s.state});
  }
  async visit(url){
@@ -187,5 +254,5 @@ export class ChatGptProbe{
   }
   throw Error('ChatGPT chưa hoàn tất câu trả lời trong 10 phút; chưa gửi lại để tránh tạo trùng truyện');
  }
- async close(){if(this.shared)await this.page?.close().catch(()=>{});else await this.ctx?.close().catch(()=>{});this.ctx=null;this.page=null;}
+ async close(){this.ownedPage=null;if(this.shared)await this.page?.close().catch(()=>{});else await this.ctx?.close().catch(()=>{});this.ctx=null;this.page=null;}
 }

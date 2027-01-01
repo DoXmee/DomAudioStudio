@@ -14,5 +14,5 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node --test test-terms.mjs test-voicefit.mjs test-chatgpt-duration-flow.mjs test-story-outline.mjs
+      - run: node --test test-chat-session-recovery.mjs test-terms.mjs test-voicefit.mjs test-chatgpt-duration-flow.mjs test-story-outline.mjs
       - run: python -m compileall -q ../dom_audio_lab ../dom_audio_demo

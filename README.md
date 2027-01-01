@@ -17,6 +17,8 @@
 
 > **Lần đầu dùng giọng AI** — Google có thể yêu cầu đọc điều khoản và xác nhận ứng dụng từ nhà phát triển khác. Chỉ chọn **Continue / Tiếp tục** nếu bạn đồng ý và tin tưởng ứng dụng. Giữ nguyên tab để app nhận bảng giọng. Xem [các bước đăng nhập](docs/AI.md).
 
+**ChatGPT từ Beta 2** — đăng nhập trong cửa sổ Chrome riêng, đóng cửa sổ đó rồi bấm **Kiểm tra kết nối**. App dùng lại hồ sơ đã xác nhận. Dịch vụ vẫn có thể yêu cầu xác minh lại.
+
 ## Chọn cách bắt đầu
 
 | Bạn đang có | Chọn trong app | Cần chuẩn bị |

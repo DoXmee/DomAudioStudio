@@ -16,7 +16,9 @@ import {VoiceClient} from './voice.mjs';import {VOICES,GENRES,validateSettings,p
 import {designBrief} from './lib/design_2d.mjs';
 export class Studio{
  constructor(opts){Object.assign(this,opts);this.workers=new Map();this.jobs=new Map();this.children=new Set();this.selected=new Set();this.g=new GeminiProbe(opts.profileRoot||opts.data,()=>{});this.c=new ChatGptProbe(opts.profileRoot||opts.data,this.g);this.voiceClient=new VoiceClient(this.g);}
- async init(){this.preferences=await loadPreferences(this.data,this.defaultExportDir||path.join(process.env.USERPROFILE,'Downloads'));for(const d of ['jobs','library','music'])await fs.mkdir(path.join(this.data,d),{recursive:true});const pack=path.join(this.data,'library/default');if(!await fs.stat(pack).catch(()=>null))await fs.cp(path.join(this.assets,'default'),pack,{recursive:true,force:false});await seedApprovedLibrary(this);let musicReady=false;try{const tracks=JSON.parse(await fs.readFile(path.join(this.data,'music/manifest.json'),'utf8'));musicReady=Array.isArray(tracks)&&tracks.length>0&&(await Promise.all(tracks.map(t=>fs.stat(path.join(this.data,'music',String(t.id)+'.wav')).catch(()=>null)))).every(s=>s?.isFile()&&s.size>44);}catch{}if(!musicReady)await this.engine('music');for(const f of await fs.readdir(path.join(this.data,'jobs'))){try{const j=JSON.parse(await fs.readFile(path.join(this.data,'jobs',f,'job.json'),'utf8'));if(j.id!==f||!j.settings)continue;
+ async init(){
+  await this.c.enableManualFirst();
+  this.preferences=await loadPreferences(this.data,this.defaultExportDir||path.join(process.env.USERPROFILE,'Downloads'));for(const d of ['jobs','library','music'])await fs.mkdir(path.join(this.data,d),{recursive:true});const pack=path.join(this.data,'library/default');if(!await fs.stat(pack).catch(()=>null))await fs.cp(path.join(this.assets,'default'),pack,{recursive:true,force:false});await seedApprovedLibrary(this);let musicReady=false;try{const tracks=JSON.parse(await fs.readFile(path.join(this.data,'music/manifest.json'),'utf8'));musicReady=Array.isArray(tracks)&&tracks.length>0&&(await Promise.all(tracks.map(t=>fs.stat(path.join(this.data,'music',String(t.id)+'.wav')).catch(()=>null)))).every(s=>s?.isFile()&&s.size>44);}catch{}if(!musicReady)await this.engine('music');for(const f of await fs.readdir(path.join(this.data,'jobs'))){try{const j=JSON.parse(await fs.readFile(path.join(this.data,'jobs',f,'job.json'),'utf8'));if(j.id!==f||!j.settings)continue;
    if(j.status==='running'){
     // An unclean shutdown may leave both a render and a preparation in flight.
     if(j.runStartedAt){
@@ -98,21 +100,26 @@ export class Studio{
   if(this.active||this.checkingChat)throw Error('Chờ tác vụ hiện tại xong rồi mở Chrome chung.');
   this.checkingChat=true;
   try{
-   const chat=await this.c.open();
+   const manual=this.c.sessionFile&&this.c.phase!=='ready';
+   const result=manual?(this.c.phase==='login'?await this.c.login():{state:'manual_login',message:'Đóng cửa sổ ChatGPT sau khi đăng nhập rồi bấm Kiểm tra kết nối.'}):await this.c.checkSession();
+   const chat=this.c.page;
    await this.g.open();
    const gemini=await this.g.state();
    let voice=false;
    try{await this.voiceClient.open();voice=!!this.voiceClient.frame;}catch{}
-   const result=await this.c.inspect();
-   await chat.bringToFront();
+   if(manual)throw Error(result.message);
+   if(chat&&!chat.isClosed())await chat.bringToFront().catch(()=>{});
    const ctx=this.g.ctx;
-   return {chat:result.state,gemini:gemini.state,voice,shared:[chat,this.g.page,this.voiceClient.page].every(p=>p&&!p.isClosed()&&p.context()===ctx)};
+   return {chat:result.state,gemini:gemini.state,voice,shared:[this.g.page,this.voiceClient.page].every(p=>p&&!p.isClosed()&&p.context()===ctx)};
   }finally{this.checkingChat=false;this.pump();}
  }
  async connectChatGpt(login=false){
   if(this.checkingChat||this.preparing)throw Error('Chrome đang chuẩn bị nội dung hoặc giọng đọc. Hãy đợi đến bước render.');
   this.checkingChat=true;
-  try{return login?await this.c.login():(await this.c.open(),await this.c.inspect());}
+  try{
+   if(login)return await this.c.login();
+   return this.c.checkSession?await this.c.checkSession():(await this.c.open(),await this.c.inspect());
+  }
   finally{this.checkingChat=false;this.pump();}
  }
  async close(){
@@ -228,7 +235,7 @@ export class Studio{
   }
   j.order=Math.max(0,...this.waiting().map(t=>t.order||0))+1;j.held=!!enqueueOnly;
   j.status='queued';j.message=j.held?'Chờ bấm Chạy hàng chờ':'Đang chờ đến lượt';delete j.error;
-  if(j.manualChat){delete j.chatBlock;this.chatBlocked=[...this.jobs.values()].some(t=>t.chatBlock||/ChatGPT (verification_required|login_required|limited)/.test(t.error||''));}
+  if(j.manualChat){delete j.chatBlock;this.chatBlocked=this.c.verificationPending||[...this.jobs.values()].some(t=>t.chatBlock||/ChatGPT (verification_required|login_required|limited)/.test(t.error||''));}
   await this.save(j);return j;}finally{this.maintenance=false;this.pump();}
  }
  async aiJson(prompt){await this.g.open();this.checkAbort();const r=await this.g.send(prompt,'json');try{return parseJson(r.text);}catch{const fixed=await this.g.send('Trả lại đầu ra vừa rồi thành JSON hợp lệ đầy đủ, không Markdown, không thêm giải thích. Giữ toàn bộ nội dung.','json');return parseJson(fixed.text);}}
