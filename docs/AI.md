@@ -48,3 +48,9 @@ Dùng AI trực tuyến đồng nghĩa với gửi nội dung liên quan đến 
 ### Nếu Google hỏi lại khi mở bảng giọng
 
 Google có thể hiện **Welcome to AI Studio**, sau đó hiện **This app is from another developer**. Đọc điều khoản, chỉ tích các ô bắt buộc nếu bạn đồng ý và chỉ bấm **Continue / Tiếp tục** nếu tin tưởng ứng dụng. Đom Audio Studio hiện lời nhắc và chờ tối đa 10 phút. Giữ tab mở để ứng dụng nhận bảng giọng và tự tiếp tục. Nếu đóng tab hoặc hết thời gian, mở lại Chrome chung rồi thử lại. Không cung cấp mật khẩu hay thông tin thanh toán cho ứng dụng voice.
+
+### Khi Voice không mở được
+
+Từ Beta 3, Voice mở trực tiếp Google AI Studio. Nếu hồ sơ Chrome của Gemini và Voice đang được dùng trong cửa sổ đăng nhập, app chờ một lúc để cửa sổ đóng. Nếu vẫn bận, hãy lưu thay đổi, đóng riêng cửa sổ Chrome đăng nhập Google của Đom Audio Studio rồi tiếp tục tác vụ đã dừng. Không cần đóng Chrome cá nhân hoặc ChatGPT.
+
+Nhật ký trên máy nằm ở `data/logs/voice.jsonl` bên trong thư mục cài app. Khi tệp đạt 512 KiB, app chuyển sang tệp mới và giữ một bản trước đó. Tìm sự kiện `open_failed` hoặc `input_failed` để xem bước lỗi, mã nguyên nhân và số lần thử. Ví dụ, `PROFILE_BUSY` báo hồ sơ đang bận và `GOOGLE_LOGIN` báo cần đăng nhập. Nhật ký mới không ghi nội dung truyện, mật khẩu hay cookie.

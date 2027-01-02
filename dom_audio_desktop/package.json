@@ -1,6 +1,6 @@
 {
   "name": "dom-audio-desktop",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "description": "Ứng dụng Windows tạo video truyện audio",
   "main": "main.cjs",
   "private": true,
@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "electron .",
-    "test": "node --test --test-concurrency=2 tests.mjs test-chat-session-recovery.mjs test-terms.mjs test-autoresume.mjs test-chatgpt-duration-flow.mjs test-chatgpt-response-virtualization.mjs test-composition.mjs test-design-2d.mjs test-gameplay.mjs test-gemini-ui.mjs test-iphone-library.mjs test-iphone-resilience.mjs test-master-prompt.mjs test-scene-geometry.mjs test-story-outline.mjs test-story-retry.mjs test-voicefit.mjs",
+    "test": "node --test --test-concurrency=2 tests.mjs test-chat-session-recovery.mjs test-terms.mjs test-voice-profile.mjs test-autoresume.mjs test-chatgpt-duration-flow.mjs test-chatgpt-response-virtualization.mjs test-composition.mjs test-design-2d.mjs test-gameplay.mjs test-gemini-ui.mjs test-iphone-library.mjs test-iphone-resilience.mjs test-master-prompt.mjs test-scene-geometry.mjs test-story-outline.mjs test-story-retry.mjs test-voicefit.mjs",
     "test:browser": "node --test --test-concurrency=1 test-queue.mjs test-chatgpt-session.mjs test-shared.mjs test-chatgpt-browser-mock.mjs test-voice-download.mjs && node test-render-layout.mjs",
     "dist": "electron-builder --win dir --x64 --config electron-builder.yml",
     "pretest": "node -e \"require('node:fs').mkdirSync('evidence',{recursive:true})\" "
